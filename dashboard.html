@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMB STIKOM  - STIKOM Yos Sudarso</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #2a1a4e 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem 1.5rem;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00d4ff, #ff6b9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .pembayaran-qr {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .qr-code {
+            width: 150px;
+            height: 150px;
+            background: #f0f0f0;
+            margin: 1rem auto;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-size: 3rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .nav-item i {
+            font-size: 1.2rem;
+            margin-right: 0.75rem;
+            width: 24px;
+        }
+
+        /* STATS CARDS IN SIDEBAR */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00d4ff;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 280px;
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            animation: slideDown 0.8s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b9d, #00d4ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        /* CONTENT GRID */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00d4ff, #ff6b9d);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* PROGRESS CIRCLES */
+        .progress-circle {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 1rem auto;
+        }
+
+        .progress-circle svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .progress-circle circle {
+            fill: none;
+            stroke-width: 6;
+            stroke-linecap: round;
+        }
+
+        .progress-bg {
+            stroke: rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-fill {
+            stroke: url(#gradient);
+            stroke-dasharray: 251;
+            stroke-dashoffset: 251;
+            transition: stroke-dashoffset 1s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* FORM */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder, select::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.3);
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* STATUS */
+        .status {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .status-item {
+            flex: 1;
+            min-width: 120px;
+            padding: 1rem;
+            background: rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .status-item.complete {
+            background: rgba(0, 255, 127, 0.2);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main {
+                margin-left: 0;
+            }
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-grid {
+                padding: 0 1rem;
+            }
+            
+            .logo-img {
+                max-width: 160px;
+                max-height: 50px;
+            }
+        }
+        
+        .logo-img {
+            max-width: 220px;
+            max-height: 80px;
+            width: auto;
+            height: auto;
+            display: block;
+            margin: 0 auto 0.5rem;
+            border-radius: 50%;
+            filter: drop-shadow(0 6px 20px rgba(0, 212, 255, 0.4));
+        }
+        
+        .logo-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #00d4ff, #ff6b9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo">
+<img src="logo.png.jpg" alt="STIKOM Yos Sudarso" class="logo-img">
+                <div class="logo-text">STIKOM YOS SUDARSO</div>
+            </div>
+            
+            <div class="nav-item active" data-tab="dashboard">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" data-tab="profile">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </div>
+            <div class="nav-item" data-tab="dokumen">
+                <i class="fas fa-file-upload"></i>
+                <span>Dokumen</span>
+            </div>
+            <div class="nav-item" data-tab="pembayaran">
+                <i class="fas fa-credit-card"></i>
+                <span>Pembayaran</span>
+            </div>
+            <div class="nav-item" data-tab="logout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </div>
+
+            <!-- QUICK STATS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">1,247</div>
+                    <div>Pendaftar</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">89%</div>
+                    <div>Terverifikasi</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main">
+            <div class="header">
+                <div class="welcome">
+                    <i class="fas fa-rocket"></i>
+                    SELAMAT DATANG DI PMB STIKOM YOS SUDARSO
+                </div>
+                <div class="user-info">
+                    <div class="avatar">ABY</div>
+                    <span>
+                </div>
+            </div>
+
+            <div id="tab-contents">
+                <!-- DASHBOARD TAB (default) -->
+                <div id="dashboard" class="tab-content active">
+                    <div class="content-grid">
+                        <!-- Progress -->
+                        <div class="card">
+                            <h3><i class="fas fa-chart-line"></i> Progres Pendaftaran</h3>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 1rem;">
+                                <div class="progress-circle" data-progress="75">
+                                    <svg>
+                                        <defs>
+                                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#00d4ff"/>
+                                                <stop offset="100%" stop-color="#ff6b9d"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <circle class="progress-bg" cx="40" cy="40" r="35"></circle>
+                                        <circle class="progress-fill" cx="40" cy="40" r="35"></circle>
+                                    </svg>
+                                    <div class="progress-text">75%</div>
+                                </div>
+                                <div class="progress-circle" data-progress="50">
+                                    <svg>
+                                        <circle class="progress-bg" cx="40" cy="40" r="35"></circle>
+                                        <circle class="progress-fill" cx="40" cy="40" r="35"></circle>
+                                    </svg>
+                                    <div class="progress-text">50%</div>
+                                </div>
+                                <div class="progress-circle" data-progress="100">
+                                    <svg>
+                                        <circle class="progress-bg" cx="40" cy="40" r="35"></circle>
+                                        <circle class="progress-fill" cx="40" cy="40" r="35"></circle>
+                                    </svg>
+                                    <div class="progress-text">100%</div>
+                                </div>
+                            </div>
+                            <p style="text-align: center; margin-top: 1rem; opacity: 0.8;">Pendaftaran / Dokumen / Pembayaran</p>
+                        </div>
+
+                        <!-- Quick Form -->
+                        <div class="card">
+                            <h3><i class="fas fa-edit"></i> Quick Actions</h3>
+                            <form id="regForm">
+                                <div class="form-group">
+                                    <label>Program Studi</label>
+                                    <select>
+                                        <option>Teknik Informatika</option>
+                                        <option>Sistem Informasi</option>
+                                        <option>DKV</option>
+                                        <option>Akuntansi</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                    <i class="fas fa-save"></i> Update
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PROFILE TAB -->
+                <div id="profile" class="tab-content">
+                    <div class="content-grid">
+                        <div class="card" style="grid-column: 1 / -1;">
+                            <h3><i class="fas fa-user-edit"></i> Edit Profile</h3>
+                            <form>
+                                <div class="form-group">
+                                    <label><i class="fas fa-user"></i> Nama Lengkap</label>
+                                    <input type="text" value="Aroju Abi" required>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-envelope"></i> Email</label>
+                                    <input type="email" value="aroju@email.com" required>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-id-card"></i> NIK</label>
+                                    <input type="text" value="1234567890123456">
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-map-marker-alt"></i> Alamat</label>
+                                    <input type="text" value="Jl. Example No.123">
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-phone"></i> No. Telepon</label>
+                                    <input type="tel" value="08123456789">
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-graduation-cap"></i> Program Studi</label>
+                                    <select>
+                                        <option selected>Teknik Informatika</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                                    <i class="fas fa-save"></i> Simpan Perubahan
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DOKUMEN TAB -->
+                <div id="dokumen" class="tab-content">
+                    <div class="content-grid">
+                        <div class="card">
+                            <h3><i class="fas fa-list"></i> Daftar Dokumen Diperlukan</h3>
+                            <div class="status">
+                                <div class="status-item">
+                                    <i class="fas fa-file-pdf"></i> Scan KTP <span style="color: #ff6b6b;">Pending</span>
+                                </div>
+                                <div class="status-item">
+                                    <i class="fas fa-file-image"></i> Photo 3x4 <span style="color: #ffaa00;">Processing</span>
+                                </div>
+                                <div class="status-item complete">
+                                    <i class="fas fa-file-alt"></i> Ijazah SMA <span style="color: #00ff7f;">✅ OK</span>
+                                </div>
+                                <div class="status-item">
+                                    <i class="fas fa-file-signature"></i> Surat Pernyataan <span style="color: #ff6b6b;">Pending</span>
+                                </div>
+                            </div>
+                            <div style="margin-top: 2rem;">
+                                <label><i class="fas fa-cloud-upload-alt"></i> Upload Dokumen Baru</label>
+                                <input type="file" multiple accept=".pdf,.jpg,.png">
+                                <div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 12px;">
+                                    <small><i class="fas fa-info-circle"></i> Format: PDF/JPG/PNG (max 5MB per file)</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PEMBAYARAN TAB -->
+                <div id="pembayaran" class="tab-content">
+                    <div class="content-grid">
+                        <div class="card">
+                            <h3><i class="fas fa-receipt"></i> Status Pembayaran</h3>
+                            <p style="margin-bottom: 1rem;"><strong>Biaya Pendaftaran:</strong> Rp 500.000</p>
+                            <div class="status-item complete" style="justify-content: space-between;">
+                                <span>DP Pendaftaran</span> <span style="font-weight: 600;">Rp 100.000 <i class="fas fa-check" style="color: #00ff7f;"></i></span>
+                            </div>
+                            <div class="status-item" style="justify-content: space-between;">
+                                <span>Sisa Pembayaran</span> <span style="font-weight: 600; color: #ff6b6b;">Rp 400.000</span>
+                            </div>
+                            <div class="pembayaran-qr">
+                                <div class="qr-code">QR</div>
+                                <p>Scan QR Code atau transfer ke:</p>
+                                <p><strong>BRI 1234-5678-9012</strong><br><small>A/N STIKOM Yos Sudarso</small></p>
+                                <button class="btn btn-primary">Download Invoice</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOGOUT MODAL -->
+            <div id="logoutModal" class="modal">
+                <div class="modal-content">
+                    <i class="fas fa-sign-out-alt" style="font-size: 4rem; color: #ff6b6b; margin-bottom: 1rem;"></i>
+                    <h3>Konfirmasi Logout</h3>
+                    <p>Apakah Anda yakin ingin keluar?</p>
+                    <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center;">
+                        <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+                        <button class="btn btn-primary" onclick="logout()" style="background: linear-gradient(135deg, #ff6b6b, #ff5252);">Logout</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; opacity: 0.7; font-size: 0.9rem;">
+                <i class="fas fa-shield-alt"></i> Data Anda aman dan terlindungi
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fix duplicate circles - single declaration
+        function initProgressCircles() {
+            const circles = document.querySelectorAll('.progress-circle');
+            circles.forEach(circle => {
+                const progress = parseFloat(circle.dataset.progress) || 0;
+                const fill = circle.querySelector('.progress-fill');
+                if (fill) {
+                    const circumference = 219.9; // exact 2*PI*35
+                    const offset = circumference - (progress / 100) * circumference;
+                    fill.style.strokeDasharray = `${circumference} ${circumference}`;
+                    fill.style.strokeDashoffset = offset;
+                }
+            });
+        }
+
+        // Form submission
+        document.getElementById('regForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('✅ Data pendaftaran berhasil disimpan! Proses verifikasi akan segera dilakukan.');
+        });
+
+        // Tab navigation - attach to logout too
+        document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
+            item.addEventListener('click', () => {
+                const tab = item.dataset.tab;
+                
+                // Update active nav
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+                
+                if (tab === 'logout') {
+                    showModal();
+                    return;
+                }
+                
+                // Switch tabs
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                document.getElementById(tab).classList.add('active');
+                
+                // Update header
+                const headers = {
+                    dashboard: 'SELAMAT DATANG DI PMB STIKOM YOS SUDARSO',
+                    profile: 'Kelola Profile Anda',
+                    dokumen: 'Manajemen Dokumen',
+                    pembayaran: 'Pembayaran Pendaftaran'
+                };
+                document.querySelector('.welcome').innerHTML = `<i class="fas fa-${tab === 'dashboard' ? 'tachometer-alt' : tab === 'profile' ? 'user' : tab === 'dokumen' ? 'file-upload' : 'credit-card'}"></i> ${headers[tab] || 'Pembayaran'}`;
+            });
+        });
+
+        // Logout modal
+        function showModal() {
+            document.getElementById('logoutModal').style.display = 'flex';
+        }
+        function closeModal() {
+            document.getElementById('logoutModal').style.display = 'none';
+        }
+        function logout() {
+            if (confirm('Anda akan logout. Semua progress tersimpan.')) {
+                alert('Logout berhasil! Terima kasih.');
+                closeModal();
+            }
+        }
+
+        // Remove duplicate - already fixed above
+
+        // Forms
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', e => {
+                e.preventDefault();
+                alert('✅ Data berhasil disimpan!');
+            });
+        });
+
+        // Load animations
+        // Init on load
+        document.addEventListener('DOMContentLoaded', () => {
+            initProgressCircles();
+            document.querySelectorAll('.nav-item[data-tab="dashboard"]').forEach(item => item.click()); // Init active tab
+            document.querySelectorAll('.card').forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 150);
+            });
+        });
+    </script>
+</body>
+</html>
+
